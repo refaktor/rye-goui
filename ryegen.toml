@@ -1,0 +1,16 @@
+[[target]]
+cgo-enabled = false
+
+[[source]]
+packages = [
+    'github.com/golang-gui/goui/ui',
+    'github.com/golang-gui/goui/widgets/ui',
+    'github.com/golang-gui/goui/theme/modern',
+]
+
+[[rule]]
+select = { package = 'github\.com/golang-gui/goui(/.*|)' }
+action.set-package = 'goui\1'
+
+[[rule]]
+action.to-casing = 'kebab'

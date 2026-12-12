@@ -1,0 +1,100 @@
+; A small Rye REPL implemented with GOUI widgets.
+;
+; Run with:
+;   GOWORK=off go run . ./repl.rye
+;
+; Type Rye code in the field and click Run or press Enter.
+
+ui: import\go "goui/ui"
+modern: import\go "goui/theme/modern"
+
+var 'input-text ""
+var 'output ""
+var 'app-ref nil
+
+repl-ctx: context { }
+
+display-value: fn { value } {
+    either ( type? value ) = 'string { value } { value .to-string }
+}
+
+add-line: fn { line } {
+    change! output ++ line ++ "\n" 'output
+}
+
+; Make print from user code go to the output pane as well.
+print: fn { value } {
+    add-line display-value value
+    value
+}
+
+run-code: fn { code } {
+    block:: load code
+    either is-error block {
+        block
+    } {
+        try { do\in repl-ctx block }
+    }
+}
+
+submit: does {
+    code:: input-text
+    if not code = "" {
+        add-line "> " ++ code
+        result:: run-code code
+        either is-error result {
+            add-line "! " ++ ( inspect result )
+        } {
+            add-line "= " ++ ( display-value result )
+        }
+        change! "" 'input-text
+        app-ref .Request-update
+    }
+}
+
+add-line "Rye REPL - GOUI"
+add-line "Try: 1 + 2"
+add-line "     var 'x 10"
+add-line "     x:: x + 1"
+add-line "     print \"hello from Rye\""
+
+root-view: fn { app } {
+    change! app 'app-ref
+
+    settings:: app .Settings
+    sheet:: modern/from-settings settings
+
+    out-view:: ui/text-view
+    out-view:: out-view .Text output
+    out-view:: out-view .Read-only true
+    out-view:: out-view .Wrap-mode ui/wrap-word-char?
+
+    out-scroll:: ui/scroll-view out-view
+    out-scroll:: out-scroll .Main-weight 1.0
+
+    input-view:: ui/text-input
+    input-view:: input-view .Text input-text
+    input-view:: input-view .Placeholder "Type Rye code here, then press Enter or click Run"
+    input-view:: input-view .On-text fn { text } { change! text 'input-text }
+    input-view:: input-view .On-submit ?submit
+
+    run-button:: ui/button [ "Run" ]
+    run-button:: run-button .On-click ?submit
+
+    content:: ui/v-box [ out-scroll input-view run-button ]
+    content:: content .Spacing 8.0
+    content:: content .Padding 12.0
+
+    win1:: ui/window "main"
+    win2:: win1 .Title "Rye REPL - GOUI"
+    win3:: win2 .Size 760.0 560.0
+    win4:: win3 .Content content
+
+    root1:: ui/root
+    root2:: root1 .Style-sheet sheet
+    root3:: root2 .Windows [ win4 ]
+    root3
+}
+
+err: ui/run "com.example.RyegenGouiRepl" ?root-view
+if not err .is-nil { print err }

@@ -1,0 +1,19 @@
+; Minimal GOUI example using the generated Ryegen bindings.
+
+ui: import\go "goui/ui"
+modern: import\go "goui/theme/modern"
+
+hello: ui/label [ "Hello from Rye + GOUI!" ]
+button: ui/button [ "Click me" ] |On-click does { print "Button clicked!" }
+
+content: ui/v-box [ hello button ] |Spacing 12.0 |Padding 20.0
+
+win: ui/window "main" |Title "Hello Rye + GOUI" |Size 480.0 240.0 |Content content
+
+err: ui/run "com.example.RyegenGoui" fn { app } {
+    root: ui/root
+    sheet: modern/from-settings app .Settings
+    root |Style-sheet sheet |Windows [ win ]
+}
+
+if not err .is-nil { print err }
