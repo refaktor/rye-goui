@@ -1,0 +1,28 @@
+; Button and spacer demo, ported from rye-fyne/examples/03-button-spacer.rye.
+
+ui: import\go "goui/ui"
+modern: import\go "goui/theme/modern"
+
+var 'message "I'm Waiting ..."
+
+root-view: fn { app } {
+    settings: app .Settings
+    sheet: modern/from-settings settings
+
+    label: ui/label [ message ]
+    button: ui/button [ "Click here" ] |On-click does {
+        change! "Finally ..." 'message
+        app .Request-update
+    }
+
+    spacer: ui/v-box [ ] |Main-weight 1.0
+
+    content: ui/v-box [ label spacer button ] |Padding 20.0
+
+    win: ui/window "main" |Title "Button + spacer" |Size 260.0 160.0 |Content content
+
+    ui/root |Style-sheet sheet |Windows [ win ]
+}
+
+err: ui/run "com.example.RyegenGouiButtonSpacer" ?root-view
+if not err .is-nil { print err }

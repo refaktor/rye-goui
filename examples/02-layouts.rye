@@ -1,0 +1,42 @@
+; Nested GOUI boxes, padding, spacing, and a scrollable column.
+
+ui: import\go "goui/ui"
+modern: import\go "goui/theme/modern"
+
+card: fn { title body } {
+    ui/v-box [
+        ui/label [ title ]
+        ui/label [ body ]
+    ] |Spacing 4.0 |Padding 12.0 |Min-width 180.0
+}
+
+root-view: fn { app } {
+    settings:: app .Settings
+    sheet:: modern/from-settings settings
+
+    heading: ui/label [ "Layouts with v-box and h-box" ]
+
+    row: ui/h-box [
+        card "Left card" "v-box stacks content vertically."
+        card "Middle card" "h-box places cards side by side."
+        card "Right card" "Padding and spacing control the gaps."
+    ] |Spacing 12.0
+
+    var 'rows [ ]
+    for range 1 30 { ::n
+        text:: "Scrollable row " ++ ( n .to-string )
+        change! ( rows .concat [ ui/h-box [ ui/label [ text ] ] |Padding 6.0 ] ) 'rows
+    }
+
+    list: ui/v-box rows |Spacing 2.0
+    scroller: ui/scroll-view list |Direction ui/scroll-vertical? |Main-weight 1.0
+
+    content: ui/v-box [ heading row scroller ] |Spacing 12.0 |Padding 16.0
+
+    win: ui/window "main" |Title "GOUI Layouts" |Size 760.0 560.0 |Content content
+
+    ui/root |Style-sheet sheet |Windows [ win ]
+}
+
+err: ui/run "com.example.RyegenGouiLayouts" ?root-view
+if not err .is-nil { print err }

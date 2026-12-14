@@ -1,0 +1,58 @@
+; Simple form with text inputs, a checkbox, and a submit message.
+
+ui: import\go "goui/ui"
+wui: import\go "goui/widgets/ui"
+modern: import\go "goui/theme/modern"
+
+var 'name ""
+var 'email ""
+var 'agreed false
+var 'message "Fill in the form and agree to the terms."
+
+root-view: fn { app } {
+    settings:: app .Settings
+    sheet:: modern/from-settings settings
+
+    name-input: ui/text-input |Placeholder "Your name" |Text name |On-text fn { text } {
+        change! text 'name
+    }
+    email-input: ui/text-input |Placeholder "Email address" |Text email |On-text fn { text } {
+        change! text 'email
+    }
+
+    agree: wui/check-button [ "I agree to the terms" ] |Checked agreed |On-change fn { state } {
+        change! ( state = wui/check-checked? ) 'agreed
+        app .Request-update
+    }
+
+    submit: ui/button [ "Submit" ] |On-click fn { } {
+        either agreed {
+            either name = "" { change! "Please enter your name." 'message } {
+                either email = "" { change! "Please enter your email." 'message } {
+                    change! ( "Thanks, " ++ name ++ "! We will contact you at " ++ email ++ "." ) 'message
+                }
+            }
+        } {
+            change! "Please agree to the terms first." 'message
+        }
+        app .Request-update
+    }
+
+    content: ui/v-box [
+        ui/label [ "Sign-up form" ]
+        ui/label [ "Name" ]
+        name-input
+        ui/label [ "Email" ]
+        email-input
+        agree
+        submit
+        ui/label [ message ]
+    ] |Spacing 8.0 |Padding 20.0
+
+    win: ui/window "main" |Title "GOUI Form" |Size 520.0 440.0 |Content content
+
+    ui/root |Style-sheet sheet |Windows [ win ]
+}
+
+err: ui/run "com.example.RyegenGouiForm" ?root-view
+if not err .is-nil { print err }
